@@ -47,41 +47,34 @@ PERSONALITIES = {
 # UI Shell
 # ---------------------------------------------------------
 st.title("Multiverse Chatbot")
-st.write("Pick a personality and start chatting. The bot remembers your conversation until you switch personalities.")
+st.write("Pick a personality and start chatting. The bot remembers your full conversation, even if you switch personalities.")
 
-selected_personality = st.selectbox("Choose a personality:", list(PERSONALITIES.keys()))
+with st.sidebar:
+    st.header("Personality")
+    selected_personality = st.selectbox("Choose a personality:", list(PERSONALITIES.keys()))
 
 # ---------------------------------------------------------
-# Session State: history + personality tracking
+# Task 1: Initialize the Memory Vault
 # ---------------------------------------------------------
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-if "active_personality" not in st.session_state:
-    st.session_state.active_personality = selected_personality
-
-# Automatic history reset when personality changes
-if selected_personality != st.session_state.active_personality:
-    st.session_state.messages = []
-    st.session_state.active_personality = selected_personality
-
 # ---------------------------------------------------------
-# Render existing chat history
+# Task 2: Render the Chat History
 # ---------------------------------------------------------
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.write(msg["content"])
 
 # ---------------------------------------------------------
-# Chat input
+# Task 3: Upgrade the Input UI (native chat input + walrus operator)
 # ---------------------------------------------------------
-user_input = st.chat_input("Type your message...")
+if user_message := st.chat_input("Say something..."):
 
-if user_input:
-    # Show and store the user's message
-    st.session_state.messages.append({"role": "user", "content": user_input})
+    # Task 4: Save the user's new message to the vault
+    st.session_state.messages.append({"role": "user", "content": user_message})
     with st.chat_message("user"):
-        st.write(user_input)
+        st.write(user_message)
 
     # Build conversation history for the API call
     contents = []
@@ -103,7 +96,7 @@ if user_input:
 
     bot_reply = response.text
 
-    # Show and store the bot's reply
+    # Task 4: Save the AI's response to the vault
     st.session_state.messages.append({"role": "assistant", "content": bot_reply})
     with st.chat_message("assistant"):
         st.write(bot_reply)
